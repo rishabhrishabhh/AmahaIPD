@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amaha IPD — Start a transfer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f5f7f7;
+      --bg-surface: #ffffff;
+      --bg-input-readonly: #f6f7f8;
+      --border-subtle: #e5e8eb;
+      --border-input: #dce1e5;
+      --text-primary: #1a2129;
+      --text-secondary: #68737d;
+      --text-muted: #87929c;
+
+      --teal-dark: #0f5f59;
+      --teal-dark-hover: #0b4c47;
+      --teal-soft-bg: #e1f3ef;
+      --teal-soft-text: #156e65;
+
+      --crimson: #991b1b;
+      --crimson-hover: #7f1616;
+
+      --amber-soft-bg: #fef3c7;
+      --amber-soft-text: #b45309;
+
+      --pill-inactive-bg: #eef1f3;
+      --pill-inactive-text: #59636e;
+
+      --radius-card: 12px;
+      --radius-input: 8px;
+      --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      height: 54px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .user-context {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Main Layout Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Two-Column Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Card Component */
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-header-row .card-title {
+      margin-bottom: 0;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+
+    /* Refresh Button */
+    .btn-refresh {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-refresh:hover {
+      background-color: #f8fafa;
+      color: var(--text-primary);
+      border-color: #c5cdd4;
+    }
+
+    .btn-refresh svg {
+      transition: transform 0.35s ease;
+    }
+
+    .btn-refresh.spinning svg {
+      transform: rotate(360deg);
+    }
+
+    /* Form Controls */
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input-box {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-primary);
+      background-color: var(--bg-input-readonly);
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-input);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input-box::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-box:focus {
+      border-color: var(--teal-dark);
+      background-color: #ffffff;
+    }
+
+    select.input-box {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2368737d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    select.input-box.is-placeholder {
+      color: var(--text-muted);
+    }
+
+    select.input-box option {
+      color: var(--text-primary);
+    }
+
+    /* Segmented / Toggle Button Groups */
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toggle-btn {
+      height: 40px;
+      padding: 0 18px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-input);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn:hover {
+      background-color: #f8fafa;
+      border-color: #c5cdd4;
+    }
+
+    .toggle-btn.active-teal {
+      background-color: var(--teal-dark);
+      border-color: var(--teal-dark);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .toggle-btn.active-crimson {
+      background-color: var(--crimson);
+      border-color: var(--crimson);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Primary & Secondary Action Buttons */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      height: 42px;
+      background-color: var(--teal-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-input);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--teal-dark-hover);
+    }
+
+    .btn-primary:active,
+    .btn-secondary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      height: 42px;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-input);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: #f8fafa;
+      border-color: #c5cdd4;
+    }
+
+    /* Centre Bed Metrics Card */
+    .metrics-row {
+      display: flex;
+      align-items: baseline;
+      gap: 28px;
+      margin-bottom: 10px;
+    }
+
+    .metric-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .metric-number {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .metric-label {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .helper-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Transfer Progress Stepper */
+    .stepper-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .step-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      background-color: var(--pill-inactive-bg);
+      color: var(--pill-inactive-text);
+      transition: all 0.15s ease;
+    }
+
+    .step-pill:hover {
+      filter: brightness(0.96);
+    }
+
+    .step-pill.completed {
+      background-color: var(--teal-soft-bg);
+      color: var(--teal-soft-text);
+      font-weight: 600;
+    }
+
+    .step-pill.current {
+      background-color: var(--teal-dark);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Money at Completion List */
+    .finance-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .finance-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      font-size: 13px;
+      border-bottom: 1px solid #f0f2f4;
+    }
+
+    .finance-row:first-child {
+      padding-top: 2px;
+    }
+
+    .finance-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .finance-label {
+      color: var(--text-primary);
+    }
+
+    .finance-value {
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    /* Open Transfers Table */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding: 6px 12px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    td {
+      font-size: 13px;
+      color: var(--text-primary);
+      padding: 15px 12px;
+      border-bottom: 1px solid #f0f2f4;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr:hover {
+      background-color: #f9fbfb;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+      padding-bottom: 6px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .status-reserved {
+      background-color: var(--teal-soft-bg);
+      color: var(--teal-soft-text);
+    }
+
+    .status-waitlisted {
+      background-color: var(--amber-soft-bg);
+      color: var(--amber-soft-text);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: var(--text-primary);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .topbar {
+        padding: 0 16px;
+      }
+      .user-context {
+        font-size: 11.5px;
+      }
+      .form-row-2,
+      .action-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="brand">Amaha IPD</div>
+    <div class="user-context" id="topbarContext">Signed in at Centre 2 · Night nurse (sample)</div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="page-header">
+      <h1 class="page-title">Start a transfer</h1>
+      <p class="page-subtitle" id="pageSubtitle">Centre 2 to Centre 1. The Centre 1 bed is reserved first. The Centre 2 bed stays held until handover.</p>
+    </div>
+
+    <div class="main-grid">
+      <!-- Left Card: Patient and Reason Form -->
+      <section class="card" aria-labelledby="patient-reason-heading">
+        <h2 class="card-title" id="patient-reason-heading">Patient and reason</h2>
+
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="patientSelect">Patient</label>
+            <select id="patientSelect" class="input-box is-placeholder">
+              <option value="" selected disabled>Name + MRN number</option>
+              <option value="0">Aarav Sharma · MRN-40812</option>
+              <option value="1">Meera Krishnan · MRN-40935</option>
+              <option value="2">Rohan Deshmukh · MRN-41047</option>
+              <option value="3">Ananya Nair · MRN-41189</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="currentBed">Current bed</label>
+            <input id="currentBed" type="text" class="input-box" placeholder="Select a patient first" readonly />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="fromCentre">From</label>
+            <select id="fromCentre" class="input-box">
+              <option value="Centre 1">Centre 1</option>
+              <option value="Centre 2" selected>Centre 2</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="toCentre">To</label>
+            <select id="toCentre" class="input-box">
+              <option value="Centre 1" selected>Centre 1</option>
+              <option value="Centre 2">Centre 2</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="field-label">Reason</span>
+          <div class="toggle-group" id="reasonGroup" role="group" aria-label="Transfer Reason">
+            <button type="button" class="toggle-btn active-teal" data-value="PICU">PICU</button>
+            <button type="button" class="toggle-btn" data-value="Urgent ECT">Urgent ECT</button>
+            <button type="button" class="toggle-btn" data-value="Other">Other</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="field-label">Urgency</span>
+          <div class="toggle-group" id="urgencyGroup" role="group" aria-label="Transfer Urgency">
+            <button type="button" class="toggle-btn active-crimson" data-value="Emergency">Emergency</button>
+            <button type="button" class="toggle-btn" data-value="Planned">Planned</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="psychiatristInput">Accepting psychiatrist</label>
+          <input id="psychiatristInput" type="text" class="input-box" value="Centre 1 duty psychiatrist" />
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="startTransferBtn">Start transfer</button>
+          <button type="button" class="btn-secondary" id="waitlistBtn">No bed: add to waitlist</button>
+        </div>
+      </section>
+
+      <!-- Right Column Cards -->
+      <div class="right-column">
+        <!-- Card 1: Centre 1 right now -->
+        <section class="card" aria-labelledby="centre-status-heading">
+          <div class="card-header-row">
+            <h2 class="card-title" id="centre-status-heading">Centre 1 right now</h2>
+            <button type="button" class="btn-refresh" id="refreshBedsBtn" title="Refresh bed availability">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              Refresh
+            </button>
+          </div>
+          <div class="metrics-row">
+            <div class="metric-item">
+              <span class="metric-number" id="freeBedsCount">2</span>
+              <span class="metric-label">of 27 beds free for transfer</span>
+            </div>
+          </div>
+          <p class="helper-note" id="bedSyncNote">Bed counts are sample values.</p>
+        </section>
+
+        <!-- Card 2: Transfer progress -->
+        <section class="card" aria-labelledby="progress-heading">
+          <h2 class="card-title" id="progress-heading">Transfer progress</h2>
+          <div class="stepper-pills" id="progressStepper" role="group" aria-label="Transfer progress stages">
+            <button type="button" class="step-pill completed" data-step="0">Requested</button>
+            <button type="button" class="step-pill current" data-step="1">Bed Reserved</button>
+            <button type="button" class="step-pill" data-step="2">Accepted</button>
+            <button type="button" class="step-pill" data-step="3">Handover</button>
+            <button type="button" class="step-pill" data-step="4">Completed</button>
+          </div>
+        </section>
+
+        <!-- Card 3: Money at completion -->
+        <section class="card" aria-labelledby="money-heading">
+          <h2 class="card-title" id="money-heading">Money at completion</h2>
+          <div class="finance-list">
+            <div class="finance-row">
+              <span class="finance-label" id="invoiceLabel">Centre 2 invoice</span>
+              <span class="finance-value" id="invoiceAmount">—</span>
+            </div>
+            <div class="finance-row">
+              <span class="finance-label">Advance applied first</span>
+              <span class="finance-value" id="advanceAmount">—</span>
+            </div>
+            <div class="finance-row">
+              <span class="finance-label" id="creditLabel">Credit carried to Centre 1</span>
+              <span class="finance-value" id="creditAmount">—</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Full-Width Card: Open transfers -->
+    <section class="card" aria-labelledby="open-transfers-heading">
+      <h2 class="card-title" id="open-transfers-heading">Open transfers</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Route</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Waiting</th>
+            </tr>
+          </thead>
+          <tbody id="openTransfersBody">
+            <tr data-step="1">
+              <td>Aarav Sharma · MRN-40812</td>
+              <td>Centre 2 to Centre 1</td>
+              <td>PICU</td>
+              <td><span class="status-badge status-reserved">Bed Reserved</span></td>
+              <td>14 min</td>
+            </tr>
+            <tr data-step="0">
+              <td>Meera Krishnan · MRN-40935</td>
+              <td>Centre 2 to Centre 1</td>
+              <td>Urgent ECT</td>
+              <td><span class="status-badge status-waitlisted">Waitlisted</span></td>
+              <td>28 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const samplePatients = [
+      {
+        name: "Aarav Sharma",
+        mrn: "MRN-40812",
+        roomBed: "Floor 1 · Room 4 · Bed B",
+        invoice: "₹14,200",
+        advance: "₹20,000",
+        credit: "₹5,800"
+      },
+      {
+        name: "Meera Krishnan",
+        mrn: "MRN-40935",
+        roomBed: "Floor 2 · Room 1 · Bed A",
+        invoice: "₹18,500",
+        advance: "₹25,000",
+        credit: "₹6,500"
+      },
+      {
+        name: "Rohan Deshmukh",
+        mrn: "MRN-41047",
+        roomBed: "Floor 1 · Room 7 · Bed A",
+        invoice: "₹12,000",
+        advance: "₹15,000",
+        credit: "₹3,000"
+      },
+      {
+        name: "Ananya Nair",
+        mrn: "MRN-41189",
+        roomBed: "Floor 2 · Room 3 · Bed B",
+        invoice: "₹21,000",
+        advance: "₹30,000",
+        credit: "₹9,000"
+      }
+    ];
+
+    let selectedReason = "PICU";
+    let selectedUrgency = "Emergency";
+
+    const patientSelect = document.getElementById("patientSelect");
+    const currentBedInput = document.getElementById("currentBed");
+    const fromCentreSelect = document.getElementById("fromCentre");
+    const toCentreSelect = document.getElementById("toCentre");
+    const psychiatristInput = document.getElementById("psychiatristInput");
+    const pageSubtitle = document.getElementById("pageSubtitle");
+    const centreStatusHeading = document.getElementById("centre-status-heading");
+    const invoiceLabel = document.getElementById("invoiceLabel");
+    const creditLabel = document.getElementById("creditLabel");
+    const invoiceAmount = document.getElementById("invoiceAmount");
+    const advanceAmount = document.getElementById("advanceAmount");
+    const creditAmount = document.getElementById("creditAmount");
+    const openTransfersBody = document.getElementById("openTransfersBody");
+    const freeBedsCount = document.getElementById("freeBedsCount");
+    const bedSyncNote = document.getElementById("bedSyncNote");
+    const refreshBedsBtn = document.getElementById("refreshBedsBtn");
+    const toast = document.getElementById("toast");
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2800);
+    }
+
+    function updatePatientFields() {
+      const idx = patientSelect.value;
+      const fromVal = fromCentreSelect.value;
+      if (idx === "") {
+        patientSelect.classList.add("is-placeholder");
+        currentBedInput.value = "";
+        invoiceAmount.textContent = "—";
+        advanceAmount.textContent = "—";
+        creditAmount.textContent = "—";
+        return;
+      }
+      patientSelect.classList.remove("is-placeholder");
+      const patient = samplePatients[idx];
+      currentBedInput.value = `${fromVal} · ${patient.roomBed}`;
+      invoiceAmount.textContent = patient.invoice;
+      advanceAmount.textContent = patient.advance;
+      creditAmount.textContent = patient.credit;
+    }
+
+    function syncCentreLabels(changedSelect) {
+      // Automatically keep From & To distinct when switching between Centre 1 and Centre 2
+      if (changedSelect === fromCentreSelect && fromCentreSelect.value === toCentreSelect.value) {
+        toCentreSelect.value = fromCentreSelect.value === "Centre 1" ? "Centre 2" : "Centre 1";
+      } else if (changedSelect === toCentreSelect && toCentreSelect.value === fromCentreSelect.value) {
+        fromCentreSelect.value = toCentreSelect.value === "Centre 1" ? "Centre 2" : "Centre 1";
+      }
+
+      const fromVal = fromCentreSelect.value;
+      const toVal = toCentreSelect.value;
+
+      pageSubtitle.textContent = `${fromVal} to ${toVal}. The ${toVal} bed is reserved first. The ${fromVal} bed stays held until handover.`;
+      centreStatusHeading.textContent = `${toVal} right now`;
+      psychiatristInput.value = `${toVal} duty psychiatrist`;
+      invoiceLabel.textContent = `${fromVal} invoice`;
+      creditLabel.textContent = `Credit carried to ${toVal}`;
+      updatePatientFields();
+    }
+
+    patientSelect.addEventListener("change", updatePatientFields);
+    fromCentreSelect.addEventListener("change", () => syncCentreLabels(fromCentreSelect));
+    toCentreSelect.addEventListener("change", () => syncCentreLabels(toCentreSelect));
+
+    // Refresh bed count button
+    refreshBedsBtn.addEventListener("click", () => {
+      refreshBedsBtn.classList.add("spinning");
+      const sampleCounts = [1, 2, 3, 4];
+      const current = parseInt(freeBedsCount.textContent, 10);
+      const nextOptions = sampleCounts.filter((n) => n !== current);
+      const nextCount = nextOptions[Math.floor(Math.random() * nextOptions.length)];
+
+      setTimeout(() => {
+        freeBedsCount.textContent = nextCount;
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        bedSyncNote.textContent = `Updated at ${timeStr} · Sample values.`;
+        refreshBedsBtn.classList.remove("spinning");
+        showToast(`${toCentreSelect.value} bed availability refreshed.`);
+      }, 300);
+    });
+
+    // Reason toggle buttons
+    document.querySelectorAll("#reasonGroup .toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#reasonGroup .toggle-btn").forEach((b) => b.classList.remove("active-teal"));
+        btn.classList.add("active-teal");
+        selectedReason = btn.dataset.value;
+      });
+    });
+
+    // Urgency toggle buttons
+    document.querySelectorAll("#urgencyGroup .toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#urgencyGroup .toggle-btn").forEach((b) => b.classList.remove("active-crimson"));
+        btn.classList.add("active-crimson");
+        selectedUrgency = btn.dataset.value;
+      });
+    });
+
+    // Interactive Transfer Progress Stepper
+    const stepPills = document.querySelectorAll("#progressStepper .step-pill");
+    function setProgressStep(activeIndex) {
+      stepPills.forEach((pill, idx) => {
+        pill.classList.remove("completed", "current");
+        if (idx < activeIndex) {
+          pill.classList.add("completed");
+        } else if (idx === activeIndex) {
+          pill.classList.add("current");
+        }
+      });
+    }
+
+    stepPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const idx = Number(pill.dataset.step);
+        setProgressStep(idx);
+        showToast(`Progress updated: ${pill.textContent}`);
+      });
+    });
+
+    // Add entry to Open Transfers table
+    function addTransferRow(statusLabel, badgeClass, stepIndex) {
+      if (patientSelect.value === "") {
+        patientSelect.focus();
+        showToast("Please select a patient first.");
+        return false;
+      }
+      const patient = samplePatients[patientSelect.value];
+      const route = `${fromCentreSelect.value} to ${toCentreSelect.value}`;
+      const row = document.createElement("tr");
+      row.dataset.step = stepIndex;
+      row.innerHTML = `
+        <td>${patient.name} · ${patient.mrn}</td>
+        <td>${route}</td>
+        <td>${selectedReason}</td>
+        <td><span class="status-badge ${badgeClass}">${statusLabel}</span></td>
+        <td>0 min</td>
+      `;
+      row.addEventListener("click", () => setProgressStep(stepIndex));
+      openTransfersBody.prepend(row);
+      setProgressStep(stepIndex);
+      return true;
+    }
+
+    // Start Transfer Action
+    document.getElementById("startTransferBtn").addEventListener("click", () => {
+      if (!addTransferRow("Bed Reserved", "status-reserved", 1)) return;
+      let currentFree = parseInt(freeBedsCount.textContent, 10);
+      if (!isNaN(currentFree) && currentFree > 0) {
+        freeBedsCount.textContent = currentFree - 1;
+      }
+      showToast(`Transfer started (${selectedUrgency}) — ${toCentreSelect.value} bed reserved.`);
+    });
+
+    // Add to Waitlist Action
+    document.getElementById("waitlistBtn").addEventListener("click", () => {
+      if (!addTransferRow("Waitlisted", "status-waitlisted", 0)) return;
+      showToast(`Patient added to ${toCentreSelect.value} waitlist (${selectedReason}).`);
+    });
+
+    // Clicking existing rows updates progress stepper
+    openTransfersBody.querySelectorAll("tr").forEach((row) => {
+      row.addEventListener("click", () => {
+        setProgressStep(Number(row.dataset.step));
+      });
+    });
+  </script>
+</body>
+</html>
